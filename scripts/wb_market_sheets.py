@@ -6,7 +6,7 @@ import math
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from tam_config import Config
-from wb_common import INPUT_FILL, TOTAL_FILL, Row, SheetWriter, col, opt_num
+from wb_common import INPUT_FILL, TOTAL_FILL, Row, SheetWriter, Text, col, opt_num
 from wb_inputs import ASSUMPTIONS, CODES
 from wb_names import Registry, quote
 
@@ -88,7 +88,7 @@ def write_segment_domain(wb: Any, reg: Registry, cfg: Config, segments: Sequence
     sd_block(sw, reg, "KU_GROUP", groups, cfg, "group")
     sw.blank()
     sw.section("By segment")
-    first, last = sd_block(sw, reg, "KU_SEGMENT", [(s, s) for s in segments], cfg, "segment")
+    first, last = sd_block(sw, reg, "KU_SEGMENT", [(s, Text(s)) for s in segments], cfg, "segment")
     reg.rows["sd_seg_first"], reg.rows["sd_seg_last"] = first, last
     for i, name in enumerate([cfg.client_name] + cfg.competitor_names()):
         reg.cols[f"sd:{name}"] = col(3 + i)
@@ -129,7 +129,7 @@ def cs_row(reg: Registry, cfg: Config, d: Row, r: int, total_row: int, etv: Opti
     span = f"'{SD_SHEET}'!${sd}${s1}:${sd}${s2}"
     strongest = f"=IF(MAX({span})<=0,\"\",INDEX('{SD_SHEET}'!$A${s1}:$A${s2},MATCH(MAX({span}),{span},0)))"
     ranked = f'KU_INTAM,"Yes",{rank},">0"'
-    return [d["name"], d["target"], d["pool"], "Yes" if d.get("confirmed", True) else "To confirm",
+    return [Text(d["name"]), Text(d["target"]), Text(d["pool"]), "Yes" if d.get("confirmed", True) else "To confirm",
             f"=COUNTIFS({ranked})", f'=COUNTIFS({ranked},{rank},"<={TOP3}")', f'=COUNTIFS({ranked},{rank},"<={TOP10}")',
             tam_clicks, f"=IFERROR(H{r}/TAM_GROSS,0)", f"=IFERROR(H{r}/H${total_row},0)",
             f'=COUNTIFS(KU_INTAM,"Yes",KU_LEADER,$A{r})', strongest, whole, etv, f'=IFERROR(H{r}/N{r},"")']

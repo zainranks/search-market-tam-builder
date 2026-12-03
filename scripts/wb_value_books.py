@@ -10,7 +10,7 @@ import openpyxl
 
 from ctr_curves import basis_names
 from tam_config import Config
-from wb_common import TOTAL_FILL, Row, SheetWriter, group_by, opt_num, safe_value
+from wb_common import TOTAL_FILL, Row, SheetWriter, Text, group_by, opt_num, safe_value
 
 SHEET_NAME_MAX = 31
 EXCEL_MAX_ROWS = 1_048_576
@@ -102,7 +102,7 @@ def write_cluster_summary(wb: Any, cfg: Config, clusters: Dict[str, List[Row]], 
     for cluster in order:
         items = clusters[cluster]
         r = sw.row + 1
-        lead = [items[0]["code"], items[0]["group"], items[0]["segment"], cluster, tabs[cluster]]
+        lead = [Text(items[0]["code"]), Text(items[0]["group"]), Text(items[0]["segment"]), Text(cluster), Text(tabs[cluster])]
         sw.values(lead + summary_formulas(tabs[cluster], len(items), r), SUMMARY_FMT)
     last = sw.row
     total = last + 1

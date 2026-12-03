@@ -14,7 +14,7 @@ from openpyxl.worksheet.formula import ArrayFormula
 import ctr_curves
 from groups import Taxonomy
 from tam_config import Config
-from wb_common import INPUT_FILL, TOTAL_FILL, Row, SheetWriter, col, safe_value
+from wb_common import INPUT_FILL, TOTAL_FILL, Row, SheetWriter, Text, col, safe_value
 from wb_names import Registry, quote, sheet_range
 
 CODES, ASSUMPTIONS, RANKINGS, GSC = "Codes", "Assumptions", "Rankings Data", "GSC Data"
@@ -47,7 +47,7 @@ def write_group_table(sw: SheetWriter, reg: Registry, cfg: Config) -> None:
     fmts = ["text"] * 5 + ["int", "text", "int", "int", "pct", "int"]
     for g in cfg.groups:
         r = sw.row + 1
-        sw.values([g.code, g.name, g.local_name, g.holds, ", ".join(g.segments), f"=COUNTIF(MAP_CODE,A{r})",
+        sw.values([Text(g.code), Text(g.name), Text(g.local_name), Text(g.holds), Text(", ".join(g.segments)), f"=COUNTIF(MAP_CODE,A{r})",
                    f'=A{r}&" · "&B{r}', f'=COUNTIFS(KU_INTAM,"Yes",KU_GROUP,G{r})',
                    f'=SUMIFS(KU_SV,KU_INTAM,"Yes",KU_GROUP,G{r})', f"=IFERROR(I{r}/TAM_GROSS,0)",
                    f'=SUMIFS(KU_SV,KU_INTAM,"Yes",KU_GROUP,G{r},KU_VARIANT,"")'], fmts)

@@ -257,3 +257,22 @@ def test_verify_fails_on_a_broken_formula(tmp_path: Path) -> None:
 def test_template_rules_load_and_follow_precedence(keyword: str, rule_id: str) -> None:
     rules = classify.load_rules(Path(classify.__file__).resolve().parent / "templates" / "rules", strict=True)
     assert classify.classify_row(normalise(keyword), rules, UNMATCHED)["rule_id"] == rule_id
+
+
+def test_data_labels_starting_with_equals_are_written_as_text(tmp_path: Path) -> None:
+    """A label from the data (intent, entity, domain, cluster) must never become a live formula."""
+    import wb_detail_sheets
+    from wb_common import SheetWriter
+    from wb_tables import write_formula_table
+
+    wb = openpyxl.Workbook(write_only=True)
+    sw = SheetWriter(wb, "T", [12])
+    evil = '=HYPERLINK("http://example.invalid","x")'
+    items = wb_detail_sheets.dimension_items("KU_INTENT", [evil, "commercial"], ())
+    write_formula_table(sw, ["Intent"], items, "TAM_GROSS")
+    path = tmp_path / "t.xlsx"
+    wb.save(path)
+    ws = openpyxl.load_workbook(path)["T"]
+    assert ws["A2"].data_type == "s" and ws["A2"].value == evil
+    assert ws["A3"].value == "commercial"
+    assert ws["B2"].data_type == "f"

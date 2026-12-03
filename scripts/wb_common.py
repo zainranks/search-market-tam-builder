@@ -3,6 +3,7 @@ a universe can be 100k+ rows) and model loading."""
 from __future__ import annotations
 
 import csv
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence
 
@@ -75,6 +76,13 @@ def group_by(rows: Sequence[Row], key: Callable[[Row], Any]) -> Dict[str, List[R
     return groups
 
 
+@dataclass(frozen=True)
+class Text:
+    """A label that came from data (domain, intent, entity, cluster, config name): always a string cell,
+    never a formula, even when it starts with '='. Code-built formulas stay plain strings."""
+    value: str
+
+
 def safe_value(ws: Any, value: Any) -> Any:
     """Raw data never becomes a formula: text that starts with '=' is written as a string cell."""
     if isinstance(value, str) and value.startswith("="):
@@ -125,12 +133,26 @@ class SheetWriter:
         self.append([self.cell(text, "section", fill=SECTION_FILL)])
 
     def header(self, labels: Sequence[str]) -> int:
-        return self.append([self.cell(label, "header", fill=HEADER_FILL, wrap=True) for label in labels])
+        """Header labels are never formulas; competitor and client names land here, so all are text."""
+        return self.append([self._as_text(self.cell(label, "header", fill=HEADER_FILL, wrap=True))
+                            for label in labels])
 
     def values(self, values: Sequence[Any], fmts: Sequence[str], style: str = "body",
                fill: Optional[PatternFill] = None) -> int:
-        return self.append([v if isinstance(v, Cell) else self.cell(v, style, f, fill)
-                            for v, f in zip(values, fmts)])
+        return self.append([self._value_cell(v, f, style, fill) for v, f in zip(values, fmts)])
+
+    def _value_cell(self, value: Any, fmt: str, style: str, fill: Optional[PatternFill]) -> Any:
+        if isinstance(value, Cell):
+            return value
+        if isinstance(value, Text):
+            return self._as_text(self.cell(value.value, style, fmt, fill))
+        return self.cell(value, style, fmt, fill)
+
+    @staticmethod
+    def _as_text(c: Any) -> Any:
+        if isinstance(c.value, str):
+            c.data_type = "s"
+        return c
 
     def text_cell(self, value: str) -> Any:
         """Data text that must never be read as a formula, even when it starts with '='."""

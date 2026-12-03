@@ -7,7 +7,7 @@ from __future__ import annotations
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from tam_config import Config
-from wb_common import TOTAL_FILL, SheetWriter
+from wb_common import TOTAL_FILL, SheetWriter, Text
 from wb_inputs import ASSUMPTIONS, CODES
 from wb_market_sheets import CS_SHEET, SD_SHEET
 from wb_names import Registry
@@ -109,7 +109,7 @@ def group_items(reg: Registry, cfg: Config) -> List[Item]:
     items = []
     for g in cfg.groups:
         row = reg.rows[f"group:{g.code}"]
-        items.append(Item((f"='{CODES}'!A{row}", f"='{CODES}'!G{row}", g.local_name),
+        items.append(Item((f"='{CODES}'!A{row}", f"='{CODES}'!G{row}", Text(g.local_name)),
                           IN_TAM + (("KU_GROUP", "$B{r}"),),
                           (f"='{SD_SHEET}'!{best}{reg.rows[f'sd:group:{g.code}']}",)))
     return items
@@ -117,7 +117,7 @@ def group_items(reg: Registry, cfg: Config) -> List[Item]:
 
 def segment_items(reg: Registry, segments: Sequence[str]) -> List[Item]:
     best = reg.cols["sd_best"]
-    return [Item(('=LEFT(C{r},FIND(" ",C{r}&" ")-1)&"-"&LEFT(B{r},1)', seg,
+    return [Item(('=LEFT(C{r},FIND(" ",C{r}&" ")-1)&"-"&LEFT(B{r},1)', Text(seg),
                   '=IFERROR(INDEX(MAP_LABEL,MATCH(LEFT(B{r},1),MAP_SEG,0)),"??")'),
                  IN_TAM + (("KU_SEGMENT", "$B{r}"),), (f"='{SD_SHEET}'!{best}{reg.rows[f'sd:segment:{seg}']}",))
             for seg in segments]
@@ -139,7 +139,7 @@ def write_outside(sw: SheetWriter, buckets: Sequence[str], cfg: Config) -> None:
     first = sw.row + 1
     for name in buckets:
         r = sw.row + 1
-        sw.values([name, f"=COUNTIFS(KU_REASON,$A{r})", f"=SUMIFS(KU_SV,KU_REASON,$A{r})",
+        sw.values([Text(name), f"=COUNTIFS(KU_REASON,$A{r})", f"=SUMIFS(KU_SV,KU_REASON,$A{r})",
                    f"=IFERROR(C{r}/UNIVERSE_SV,0)", f"=SUMIFS(KU_CLIENT,KU_REASON,$A{r})", bucket_note(name, notes)],
                   fmts)
     last = max(sw.row, first)

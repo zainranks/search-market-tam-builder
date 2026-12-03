@@ -7,7 +7,7 @@ from typing import Any, Callable, List, Optional, Sequence, Tuple
 
 from groups import Taxonomy
 from tam_config import Config, Entity
-from wb_common import NONE_LABEL, Row, SheetWriter, group_by
+from wb_common import NONE_LABEL, Row, SheetWriter, Text, group_by
 from wb_inputs import CODES
 from wb_names import Registry, criterion
 from wb_tables import Criteria, Item, write_formula_table
@@ -87,13 +87,13 @@ def dimension_items(name: str, values: Sequence[str], base: Criteria) -> List[It
     items = []
     for value in values:
         target = "KU_INTAM" if name == "KU_REASON" and value == "In TAM" else name
-        items.append(Item((value,), base + ((target, value_criterion(name, value)),)))
+        items.append(Item((Text(value),), base + ((target, value_criterion(name, value)),)))
     return items
 
 
 def cluster_items(rows: Sequence[Row]) -> List[Item]:
     clusters = ordered_values(rows, lambda r: r["cluster"])
-    return [Item(('=IFERROR(INDEX(KU_CODE,MATCH(B{r},KU_CLUSTER,0)),"")', c), IN_TAM + (("KU_CLUSTER", "$B{r}"),))
+    return [Item(('=IFERROR(INDEX(KU_CODE,MATCH(B{r},KU_CLUSTER,0)),"")', Text(c)), IN_TAM + (("KU_CLUSTER", "$B{r}"),))
             for c in clusters]
 
 
@@ -103,7 +103,7 @@ def subcluster_items(rows: Sequence[Row]) -> List[Item]:
     for pair in pairs:
         cluster, sub = pair.split("\t")
         sub_crit = "$C{r}" if sub else '""'
-        items.append(Item(('=IFERROR(INDEX(KU_CODE,MATCH(B{r},KU_CLUSTER,0)),"")', cluster, sub or NONE_LABEL),
+        items.append(Item(('=IFERROR(INDEX(KU_CODE,MATCH(B{r},KU_CLUSTER,0)),"")', Text(cluster), Text(sub or NONE_LABEL)),
                           IN_TAM + (("KU_CLUSTER", "$B{r}"), ("KU_SUBCLUSTER", sub_crit))))
     return items
 
@@ -136,7 +136,7 @@ def write_segmentation(wb: Any, cfg: Config, rows: List[Row], flag_names: Sequen
         write_dimension(sw, dim, rows if dim[3] else tam)
     sw.blank()
     sw.section("Modifier flags (in TAM) — a keyword can carry several, so the total double counts")
-    items = [Item((label,), IN_TAM + ((rng, '"Yes"'),)) for label, rng in flag_names]
+    items = [Item((Text(label),), IN_TAM + ((rng, '"Yes"'),)) for label, rng in flag_names]
     write_formula_table(sw, ["Flag = Yes"], items, "TAM_GROSS", total_label="Total (sum of flags)")
     sw.freeze("B3")
     return len(dims) + 1
