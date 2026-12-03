@@ -120,7 +120,14 @@ A bare "99% unclaimed" is the failure that made a client call the model illogica
 
 ## Modes
 
-- **Mode 1 — Seeds.** Triggered by "seeds for Semrush". Persona × funnel architecture with 15–25 personas, then extensive seeds in every market language. Output `[Client]_TAM_Seed_Keywords.xlsx`: README & Method, Seed Keywords, Modifiers, Persona Map, TAM Model (yellow inputs).
+- **Mode 1 — Seeds.** Triggered by "seeds for Semrush". Read the client's site first, then build segments → clusters → 15–25 personas, list the head terms' sense traps, and write seeds in every market language. Output `[Client]_TAM_Seed_Keywords.xlsx`:
+  - README & Method, with live counts;
+  - Seed Keywords: 14 fixed headers, including Scope (TAM) and Alt spelling. `seed_plan.py` reads them by name;
+  - Modifiers, with combination sizing in formulas;
+  - Persona Map, with an Existing-page column;
+  - TAM Model, with placeholder scenarios.
+
+  **Read [references/seeds-mode.md](references/seeds-mode.md) before building.** Gate before delivery: `verify.py` returns 0 errors and `dataforseo_fetch.py plan` parses the sheet.
 - **Mode 2 — Competitor market share.** Positions exports plus the client's exports. Keep the best row per keyword per domain, then compute capture with the CTR model. Output: Keyword × Domain share, Competitor Summary, Methodology.
 - **Mode 3 — Market model.** Full pipeline: TAM, competition and gap.
 - **Mode 4 — Clusters.** Summary plus one tab per cluster, every keyword, no cap. Continuation tabs go past 1,048,575 rows. Summary counts reconcile to the universe.

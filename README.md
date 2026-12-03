@@ -3,7 +3,7 @@
 A Claude Code skill that builds a search-demand TAM, competitor share and keyword-gap model for any client, niche, market or language. The output is a formula-driven Excel / Google Sheets workbook that gets verified before delivery.
 
 - `SKILL.md`: the operating instructions Claude follows.
-- `references/`: formula mode, CTR and capture, coverage audit, DataForSEO live mode, client config.
+- `references/`: seed workbook, formula mode, CTR and capture, coverage audit, DataForSEO live mode, client config.
 - `scripts/`: the generic machine, which is the same for every client. It covers ingestion, classification, the CTR model, the workbook builder, `verify.py` and the coverage tools.
 - Per client: a `tam_config.json` and a `rules/` folder in the client's project, never in this repo.
 
