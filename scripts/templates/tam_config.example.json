@@ -1,0 +1,133 @@
+{
+  "_readme": "Example config for a fictional UAE online pharmacy. Unknown keys such as this one are ignored. Replace every value, then run: python3 <skill>/scripts/tam_config.py --check --project <dir>. Field docs: references/client-config.md",
+  "client": {
+    "name": "Shifa Online",
+    "slug": "Shifa_Online",
+    "domain": "shifa-online.ae"
+  },
+  "market": {
+    "country": "United Arab Emirates",
+    "short": "UAE",
+    "location_code": 2784,
+    "languages": [
+      {"code": "ar", "name": "Arabic", "script": "Arabic"},
+      {"code": "en", "name": "English", "script": "Latin"}
+    ],
+    "data_source": "Semrush",
+    "volume_label": "Semrush monthly search volume (UAE database)"
+  },
+  "client_clicks": {
+    "gsc_file": "inputs/gsc/gsc.csv",
+    "months": 16,
+    "brand_terms": ["shifa online", "shifa-online", "شفاء اونلاين"]
+  },
+  "competitors": [
+    {"name": "Dawaa Express", "target": "dawaa-express.ae", "pool": "UAE online pharmacy", "confirmed": true},
+    {"name": "VitaMart", "target": "vitamart.com", "pool": "Supplement store", "confirmed": true,
+     "filter": "vitamin|supplement|فيتامين|مكمل"},
+    {"name": "HealthBazaar", "target": "healthbazaar.ae", "pool": "Marketplace", "confirmed": true,
+     "subdomain_pattern": "^(?!www\\.)[a-z0-9-]+\\.healthbazaar\\.ae$"},
+    {"name": "AlWaha Health", "target": "alwaha-health.ae", "pool": "Pharmacy chain", "confirmed": false}
+  ],
+  "groups": [
+    {"code": "MED", "name": "Medicines & vitamins", "local_name": "الأدوية والفيتامينات", "segments": "AB",
+     "holds": "OTC medicines, vitamins and supplements"},
+    {"code": "CARE", "name": "Personal care", "local_name": "العناية الشخصية", "segments": "C",
+     "holds": "Skin care, sun care and hair care"},
+    {"code": "DEV", "name": "Devices & tests", "local_name": "الأجهزة والفحوصات", "segments": "D",
+     "holds": "Home monitors and tests"},
+    {"code": "SVC", "name": "Pharmacy service", "local_name": "خدمة الصيدلية", "segments": "E",
+     "holds": "Online pharmacy, delivery, 24-hour service"},
+    {"code": "OUT", "name": "Brands & outside the catalogue", "local_name": "العلامات وخارج النطاق", "segments": "FX",
+     "holds": "Own and competitor brands, other-sense keywords and unmatched keywords"}
+  ],
+  "flags": {
+    "Price": "price|cost|offer|سعر|اسعار",
+    "Delivery": "delivery|same day|توصيل",
+    "Best / compare": "\\bbest\\b|\\bvs\\b|افضل"
+  },
+  "entities": [
+    {
+      "key": "emirate",
+      "header": "Emirate",
+      "title": "Emirate",
+      "sheet": "Emirate Demand",
+      "heading": "Emirate demand (in TAM)",
+      "note": "Keywords naming an emirate; first match wins, longest names first.",
+      "values": [
+        ["Abu Dhabi", "ابوظبي|ابو ظبي|\\babu ?dhabi\\b"],
+        ["Sharjah", "الشارقه|\\bsharjah\\b"],
+        ["Dubai", "دبي|\\bdubai\\b"],
+        ["Ajman", "عجمان|\\bajman\\b"],
+        ["Al Ain", "\\bal ain\\b|(?:^|\\s)العين(?:\\s|$)"]
+      ]
+    }
+  ],
+  "group_entity_sheet": {
+    "group": "MED",
+    "sheet": "Product Demand",
+    "heading": "Medicines & vitamins demand by product cluster (in TAM)",
+    "note": "One row per cluster of the group.",
+    "label": "Product"
+  },
+  "rules_dir": "rules",
+  "variants": {
+    "acronyms": [["\\bbp\\b", "blood pressure"]],
+    "fold": {"فيتامينات": "فيتامين", "vitamins": "vitamin"},
+    "filler": ["the", "for", "في", "من"]
+  },
+  "ctr": {
+    "benchmark": [0.276, 0.158, 0.11, 0.084, 0.063, 0.049, 0.039, 0.033, 0.027, 0.024, 0.01, 0.002, 0.001],
+    "min_sv": 100
+  },
+  "audit": {
+    "catalogue_token": "pharmac|صيدلي|vitamin|فيتامين|medicine|دواء|supplement",
+    "suspect_patterns": {
+      "Jobs and study": "\\bjobs?\\b|salary|course|وظائف|كلية"
+    }
+  },
+  "text": {
+    "outside_examples": "hospitals and clinics, marketplaces, health portals, YouTube",
+    "big_name": "Dawaa Express",
+    "outside_notes": {
+      "Own brand": "Searches for Shifa Online by name; the client's own clicks come from Search Console.",
+      "Competitor brand": "Searches for a named competitor; shown separately, not part of the addressable market.",
+      "Out of catalogue": "Products the pharmacy does not sell, such as prescription-only medicines.",
+      "Irrelevant": "Jobs, study and licensing keywords that share words with the catalogue.",
+      "Unmatched": "Keywords with no catalogue token; reviewed with classify.py unmatched."
+    },
+    "notes": {
+      "sources": [
+        "Keyword and Organic Positions exports from Semrush, UAE database, taken on the export date shown in each file name.",
+        "Client clicks from a 16-month Search Console export divided by 16."
+      ],
+      "definitions": [
+        "In-TAM means relevance Core or Adjacent; own brand, competitor brand, out of catalogue and irrelevant rows are excluded."
+      ],
+      "classification": [
+        "Tier bands: 0-9 brands, 10-19 exclusions, 20-59 core products, 60-89 contextual, 90+ ambiguous head terms."
+      ],
+      "ctr": [
+        "The benchmark curve is the editable default; the Search Console curve is shown beside it where volume allows."
+      ],
+      "build": [
+        "Built in file mode from exports; no live API calls were made."
+      ],
+      "caveats": [
+        "HealthBazaar hosts third-party seller shops on subdomains, so its traffic overstates its own retail demand.",
+        "AlWaha Health is pending client confirmation as a competitor."
+      ]
+    }
+  },
+  "budget": {
+    "cap_usd": 25
+  },
+  "seeds": {
+    "file": null,
+    "sheet": "Seed Keywords"
+  },
+  "unmatched": {
+    "segment": "X Unmatched",
+    "cluster": "X1 No catalogue token"
+  }
+}
